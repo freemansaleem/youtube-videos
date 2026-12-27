@@ -1,0 +1,6 @@
+node_modules/
+seg/
+*.onnx
+*.bin
+*.wav
+__pycache__/

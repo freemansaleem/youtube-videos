@@ -1,0 +1,31 @@
+<!doctype html><body style="margin:0;background:#000"><script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script><script type="module">
+import {T,stage,lion,hare,meadow} from '/kit.js';
+const q=new URLSearchParams(location.search),W=+q.get('w')||1280,HH=Math.round(W*9/16);
+const {r,s}=stage(W,HH),mw=meadow(s),L=lion(),B=hare();s.add(L,B);L.position.set(1.25,0,-.3);B.position.set(-1.35,0,.55);
+const cam=new T.PerspectiveCamera(30,16/9,.1,200);
+const D=await(await fetch('cue.json')).json();const sin=Math.sin,cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ss=x=>(x=cl(x),x*x*(3-2*x)),mix=(a,b,t)=>a+(b-a)*t;
+const V=(x,y,z)=>new T.Vector3(x,y,z);
+const shot=(p,l,f)=>({p:V(...p),l:V(...l),f});
+const A=shot([0,1.9,10.6],[0,1.85,0],30),A2=shot([-.3,1.9,9.4],[-.1,1.8,0],30),C=shot([.35,1.75,4.6],[-1.05,1.45,.5],30),C2=shot([.15,1.7,4.1],[-1.1,1.5,.5],30),E=shot([-.75,2.0,6.6],[1.15,2.6,-.2],30),E2=shot([-.45,2.1,5.5],[1.2,2.65,-.2],30),G=shot([.2,1.8,9.6],[.1,1.85,0],30),G2=shot([.2,2.0,10.5],[.1,1.9,0],30);
+window.draw=t=>{
+  const f=Math.min(D.env.length-1,Math.round(t*24)),e=D.env[f],hs=t>=D.h[0]&&t<=D.h[1],ls=t>=D.l[0]&&t<=D.l[1],mo=cl(Math.pow(e/.13,.8));
+  const cut=[[0,A,A2,2.0],[2.0,C,C2,D.h[1]-.55],[D.h[1]-.55,E,E2,D.l[0]+1.9],[D.l[0]+1.9,G,G2,D.T]];const k=cut.filter(c=>t>=c[0]).pop(),u=ss((t-k[0])/(k[3]-k[0]));cam.position.lerpVectors(k[1].p,k[2].p,u);cam.fov=mix(k[1].f,k[2].f,u);cam.updateProjectionMatrix();cam.lookAt(V().lerpVectors?new T.Vector3().lerpVectors(k[1].l,k[2].l,u):k[1].l);
+  const bl=(o)=>{const x=(t+o)%3.1;return x<.16?1-Math.abs(x-.08)/.08:0};
+  {const o=B.userData,g=hs?1:0,tt=t*5.2;const hop=t<.0?0:Math.abs(sin(t*3.1))*.0;B.position.y=hop+(hs?Math.max(0,sin(t*6.3))*.05:0);B.rotation.y=mix(.65,.45,g)+.05*sin(t);
+   o.body.scale.set(1-.02*sin(t*3),1+.025*sin(t*3)+(hs?.02*sin(tt*1.6):0),1);o.body.rotation.z=.05*sin(tt*.6)*g;o.head.rotation.set(-.12+.08*sin(tt)*g,.12*sin(t*1.3),.10*sin(tt*.7)*g+.03*sin(t));
+   const pt=ss((t-D.h[0]-1.2)/.4)*(1-ss((t-D.h[1]+.2)/.4));
+   o.arms[0].rotation.set(-.5-.35*sin(tt)*g,0,-.45-.5*g-.15*sin(tt*.9)*g);o.arms[0].userData.e.rotation.x=-.9-.4*g*sin(tt*.8);
+   o.arms[1].rotation.set(mix(-.5,-1.2,pt),0,mix(.45,1.35,pt)+.12*sin(tt*1.1)*g);o.arms[1].userData.e.rotation.x=mix(-.9,-.35,pt)+.15*sin(tt);
+   o.ears.forEach((p,i)=>{const z=i?-1:1;p.rotation.set(-.10+.10*sin(t*2.6+i),0,z*.14+.09*sin(t*2.1+i*1.4)+(ls?z*.35:0));p.userData.q.rotation.x=.35+.25*sin(t*2.6-.7+i);p.userData.q.rotation.z=.12*sin(t*2.1-.6)});
+   o.eyes.forEach(p=>p.userData.set(bl(0),.35,.35,0));o.brow.forEach((p,i)=>{p.position.y=.315+.035*g*(.5+.5*sin(tt*.7));p.rotation.z=(i?-1:1)*(ls?.35:.12)});o.mo.userData.set(hs?mo:0,1)}
+  {const o=L.userData,roar=ls&&t>D.l[0]+1.9?1:0,cross=hs||ls,sh=ls?1:0;L.rotation.y=-.42+.03*sin(t*.8);
+   o.body.scale.set(1+.012*sin(t*2.2),1+.018*sin(t*2.2)+.03*mo*sh,1);o.body.rotation.x=.05*sh+.10*roar*mo;
+   o.head.rotation.set(.10-.16*mo*sh+.04*sin(t*1.7),.05*sin(t*1.1),(hs?.12:0)*ss((t-D.h[0]-1.5)/.6)+.03*sin(t*1.4));
+   const up=ss((t-D.l[0]-1.7)/.35)*sh;o.arms.forEach((a,i)=>{const z=i?1:-1;a.rotation.set(-.25-.5*up*(i?0:1)-.12*sin(t*9)*sh*.4,0,z*(.28+.05*sin(t*2)+(i?.4*up:.55*up)));a.userData.e.rotation.x=-.45-.75*up*(i?1:.4)});
+   o.mane.rotation.z=.03*sin(t*2.3)+.03*mo*sin(t*30)*roar;o.mane.scale.setScalar(1+.03*mo*sh);
+   o.eyes.forEach(p=>p.userData.set(bl(1.4),-.35,-.45,ls?.42:.1));o.brow.forEach((p,i)=>{const z=i?1:-1;p.rotation.z=z*(ls?.38:hs?.12:0);p.position.y=.47-(ls?.05:0)+(hs?.05:0)});o.mo.userData.set(ls?Math.min(1.1,mo*1.15):0,hs?-.25:1.1);
+   o.seg.forEach((p,i)=>{p.rotation.x=i?-.10+.0*i:-1.0;p.rotation.z=(i?.16:.5)*(sin(t*2.4-i*.55)+.5)});o.seg[0].rotation.x=-.55}
+  mw.U.t.value=t;mw.trees.forEach((o,i)=>o.rotation.z=.012*sin(t*1.1+i));mw.cl.forEach((o,i)=>o.position.x+=0);r.render(s,cam);return 1;
+};
+window.grab=t=>{draw(t);return r.domElement.toDataURL('image/jpeg',.93)};window.ready=1;
+</script>
