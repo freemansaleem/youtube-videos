@@ -1,0 +1,3 @@
+set -e
+F="[0:v]split[a][b];[b]scale=480:270,lutyuv=y='max(0,val-150)*1.5',gblur=sigma=9,scale=1920:1080:flags=bilinear,format=gbrp[g];[a]format=gbrp[a2];[a2][g]blend=all_mode=screen:all_opacity=0.16[bl];[bl]vignette=angle=PI/9:mode=forward,eq=saturation=1.05:gamma=1.04[vg];[1:v]format=rgba,fade=in:st=8.2:d=0.6:alpha=1,fade=out:st=11.5:d=0.5:alpha=1[ti];[vg][ti]overlay=0:'18*max(0,1-(t-8.2)/0.7)':enable='between(t,8.1,12.1)',fade=in:st=0:d=0.5,fade=out:st=136.9:d=1.05,format=yuv420p[v]"
+ffmpeg -v error -y -i v.mp4 -loop 1 -framerate 24 -t 13 -i titel.png -filter_complex "$F;[v]trim=start_frame=$1:end_frame=$2,setpts=PTS-STARTPTS[w]" -map "[w]" -c:v libx264 -preset fast -crf 20 -maxrate 4800k -bufsize 9600k -profile:v high -r 24 g$1.mp4

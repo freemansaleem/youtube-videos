@@ -1,0 +1,2 @@
+# mix.sh in.mp4 out.mp4
+ffmpeg -v error -y -i $1 -i voice.wav -i music.wav -i fx.wav -filter_complex "[1]aresample=48000,asplit[a][k];[2]aresample=48000,volume=0.28[m];[m][k]sidechaincompress=threshold=0.03:ratio=3.5:attack=40:release=500[d];[3]aresample=48000,volume=0.40[f];[a][d][f]amix=inputs=3:normalize=0,pan=stereo|c0=c0|c1=c0,loudnorm=I=-15:TP=-1.5:LRA=9,aresample=48000[o]" -map 0:v -map "[o]" -c:v copy -c:a aac -b:a 192k -shortest -movflags +faststart $2
